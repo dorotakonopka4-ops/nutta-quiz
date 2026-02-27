@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutta® – Audyt Bezpieczeństwa Rodziny | Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --forest: #1A3A2A;
+      --forest-mid: #2D5C42;
+      --forest-light: #5A9A6A;
+      --citrus: #E8821A;
+      --citrus-light: #F5A84A;
+      --citrus-pale: #FFF3E0;
+      --cream: #F5EDD8;
+      --warm-white: #FAFAF7;
+      --gray-dark: #3D3D3D;
+      --gray-mid: #6B7280;
+      --gray-light: #E5E7EB;
+      --red-soft: #E85A4F;
+      --gold: #F5C842;
+      --shadow-sm: 0 2px 8px rgba(26,58,42,0.08);
+      --shadow-md: 0 8px 32px rgba(26,58,42,0.12);
+      --shadow-lg: 0 20px 60px rgba(26,58,42,0.18);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--gray-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== BACKGROUND PATTERN ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(90,154,106,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 90%, rgba(232,130,26,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== LAYOUT ===== */
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      background: var(--forest);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--citrus);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+    .logo-text span { color: var(--citrus); }
+    .header-badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.85);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-wrap {
+      background: var(--forest);
+      padding: 0 24px 14px;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      font-family: 'Poppins', sans-serif;
+    }
+    .progress-step {
+      font-size: 12px;
+      color: var(--citrus-light);
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+    .progress-bar-track {
+      height: 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--citrus), var(--citrus-light));
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .quiz-main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px 48px;
+    }
+    .quiz-container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* ===== SLIDE BASE ===== */
+    .slide {
+      display: none;
+      animation: slideIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .slide.active { display: block; }
+    .slide.exit { animation: slideOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(-40px); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--warm-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+      padding: 32px 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      width: 120px;
+      height: 120px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .card-header::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      left: -30px;
+      width: 160px;
+      height: 160px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 50%;
+    }
+    .card-body { padding: 32px; }
+
+    /* ===== SLIDE 1: START ===== */
+    .start-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(232,130,26,0.15);
+      border: 2px solid rgba(232,130,26,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .start-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .start-title span { color: var(--citrus-light); }
+    .start-subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.6;
+    }
+    .start-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .stat-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Poppins', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--citrus-light);
+      display: block;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .start-body { padding: 28px 32px 32px; }
+    .start-features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .feature-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--forest-light);
+      animation: fadeUp 0.5s ease both;
+    }
+    .feature-row:nth-child(1) { animation-delay: 0.1s; }
+    .feature-row:nth-child(2) { animation-delay: 0.2s; }
+    .feature-row:nth-child(3) { animation-delay: 0.3s; }
+    .feature-icon { font-size: 22px; flex-shrink: 0; }
+    .feature-text { font-size: 14px; color: var(--gray-dark); line-height: 1.4; }
+    .feature-text strong { color: var(--forest); }
+
+    /* ===== BUTTONS ===== */
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 18px 32px;
+      background: linear-gradient(135deg, var(--citrus) 0%, var(--citrus-light) 100%);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 6px 20px rgba(232,130,26,0.35);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(232,130,26,0.45);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 24px;
+      background: transparent;
+      color: var(--forest);
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      border: 2px solid var(--forest-light);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 10px;
+    }
+    .btn-secondary:hover {
+      background: var(--forest);
+      color: #fff;
+      border-color: var(--forest);
+    }
+    .btn-arrow { font-size: 18px; transition: transform 0.2s; }
+    .btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+    /* ===== QUESTION SLIDES ===== */
+    .q-header { padding: 28px 32px 24px; }
+    .q-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(232,130,26,0.15);
+      border: 1px solid rgba(232,130,26,0.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: var(--citrus-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+    .q-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(17px, 3.5vw, 22px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+    }
+    .q-body { padding: 24px 32px 32px; }
+    .q-hint {
+      font-size: 13px;
+      color: var(--gray-mid);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ===== OPTION CARDS ===== */
+    .options-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .options-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .options-grid.cols-1 { grid-template-columns: 1fr; }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: var(--cream);
+      border: 2px solid var(--gray-light);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+      width: 100%;
+      font-family: 'Lato', sans-serif;
+    }
+    .option-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(26,58,42,0.04), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .option-card:hover {
+      border-color: var(--forest-light);
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .option-card:hover::before { opacity: 1; }
+    .option-card.selected {
+      border-color: var(--forest);
+      background: linear-gradient(135deg, rgba(26,58,42,0.06), rgba(90,154,106,0.06));
+      box-shadow: 0 0 0 3px rgba(26,58,42,0.12), var(--shadow-sm);
+    }
+    .option-card.selected .option-check { opacity: 1; transform: scale(1); }
+    .option-icon-wrap {
+      width: 46px;
+      height: 46px;
+      background: #fff;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .option-card.selected .option-icon-wrap {
+      background: var(--forest);
+    }
+    .option-content { flex: 1; }
+    .option-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gray-dark);
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+    .option-desc {
+      font-size: 12px;
+      color: var(--gray-mid);
+      line-height: 1.4;
+    }
+    .option-check {
+      width: 22px;
+      height: 22px;
+      background: var(--forest);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: var(--transition);
+    }
+
+    /* ===== RADIO OPTIONS (single select) ===== */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--cream);
+      border: 2px solid var(--gray-light);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+      font-family: 'Lato', sans-serif;
+      text-align: left;
+    }
+    .radio-option:hover {
+      border-color: var(--forest-light);
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .radio-option.selected {
+      border-color: var(--forest);
+      background: linear-gradient(135deg, rgba(26,58,42,0.06), rgba(90,154,106,0.06));
+    }
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--gray-light);
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radio-option.selected .radio-dot {
+      border-color: var(--forest);
+      background: var(--forest);
+    }
+    .radio-option.selected .radio-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .radio-icon { font-size: 22px; }
+    .radio-text { flex: 1; }
+    .radio-label { font-size: 14px; font-weight: 700; color: var(--gray-dark); }
+    .radio-sub { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+
+    /* ===== MICRO-INTERACTION TOAST ===== */
+    .micro-toast {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, var(--forest), var(--forest-mid));
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--citrus);
+      animation: fadeUp 0.4s ease;
+    }
+    .micro-toast.visible { display: flex; gap: 12px; align-items: flex-start; }
+    .micro-toast-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .micro-toast-text { font-size: 13px; color: rgba(255,255,255,0.9); line-height: 1.6; }
+    .micro-toast-text strong { color: var(--citrus-light); }
+
+    /* ===== EDUCATION SLIDES ===== */
+    .edu-card {
+      background: var(--warm-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .edu-header {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+      padding: 32px;
+      text-align: center;
+      position: relative;
+    }
+    .edu-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(232,130,26,0.2);
+      border: 1px solid rgba(232,130,26,0.4);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: var(--citrus-light);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 16px;
+    }
+    .edu-emoji { font-size: 56px; margin-bottom: 16px; display: block; }
+    .edu-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(18px, 3.5vw, 24px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .edu-title span { color: var(--citrus-light); }
+    .edu-body { padding: 28px 32px 32px; }
+    .edu-stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .edu-stat {
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      border-top: 3px solid var(--forest-light);
+    }
+    .edu-stat-num {
+      font-family: 'Poppins', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--forest);
+      display: block;
+    }
+    .edu-stat-label { font-size: 12px; color: var(--gray-mid); line-height: 1.4; }
+    .edu-text {
+      font-size: 14px;
+      color: var(--gray-dark);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .edu-highlight {
+      background: linear-gradient(135deg, rgba(26,58,42,0.06), rgba(90,154,106,0.06));
+      border: 1px solid rgba(26,58,42,0.12);
+      border-left: 4px solid var(--forest);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--forest);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .edu-highlight strong { font-weight: 700; }
+
+    /* ===== CITRIODIOL SLIDE ===== */
+    .citrio-features {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .citrio-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+    }
+    .citrio-feature-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--forest);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .citrio-feature-text { font-size: 13px; color: var(--gray-dark); line-height: 1.5; }
+    .citrio-feature-text strong { color: var(--forest); font-weight: 700; }
+    .citrio-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .citrio-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--forest);
+      color: #fff;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    /* ===== EMAIL GATE ===== */
+    .email-header {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+      padding: 36px 32px 32px;
+      text-align: center;
+    }
+    .email-trophy { font-size: 64px; display: block; margin-bottom: 16px; }
+    .email-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(18px, 3.5vw, 24px);
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .email-sub { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+    .email-body { padding: 28px 32px 32px; }
+    .email-perks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .perk-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+    }
+    .perk-icon { font-size: 20px; }
+    .perk-text { font-size: 13px; color: var(--gray-dark); }
+    .perk-text strong { color: var(--forest); }
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-dark);
+      margin-bottom: 6px;
+      font-family: 'Poppins', sans-serif;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid var(--gray-light);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-family: 'Lato', sans-serif;
+      color: var(--gray-dark);
+      background: var(--cream);
+      transition: var(--transition);
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--forest);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,58,42,0.08);
+    }
+    .form-input::placeholder { color: var(--gray-mid); }
+    .form-privacy {
+      font-size: 11px;
+      color: var(--gray-mid);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* ===== RESULTS PAGE ===== */
+    .results-wrap { display: none; }
+    .results-wrap.active { display: block; animation: fadeUp 0.6s ease; }
+
+    .wro-card {
+      background: var(--warm-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .wro-header {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+      padding: 32px;
+      text-align: center;
+    }
+    .wro-label {
+      font-size: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .wro-score-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 16px;
+    }
+    .wro-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(var(--citrus) 0% 78%, rgba(255,255,255,0.15) 78% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .wro-circle::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      background: var(--forest);
+      border-radius: 50%;
+    }
+    .wro-num {
+      position: relative;
+      z-index: 1;
+      font-family: 'Poppins', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .wro-num span { font-size: 16px; font-weight: 400; opacity: 0.7; }
+    .wro-level {
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--citrus-light);
+      margin-bottom: 6px;
+    }
+    .wro-desc { font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+
+    .result-section {
+      background: var(--warm-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .result-section-header {
+      background: var(--cream);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+    .result-section-icon { font-size: 22px; }
+    .result-section-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+    .result-section-body { padding: 20px 24px; }
+
+    .protocol-steps { display: flex; flex-direction: column; gap: 12px; }
+    .protocol-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      background: var(--forest);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-content { flex: 1; padding-top: 4px; }
+    .step-title { font-size: 13px; font-weight: 700; color: var(--forest); margin-bottom: 3px; }
+    .step-text { font-size: 13px; color: var(--gray-dark); line-height: 1.5; }
+
+    .product-rec {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      border: 2px solid var(--forest-light);
+      margin-bottom: 10px;
+    }
+    .product-emoji { font-size: 36px; }
+    .product-info { flex: 1; }
+    .product-name { font-size: 14px; font-weight: 700; color: var(--forest); margin-bottom: 2px; }
+    .product-desc { font-size: 12px; color: var(--gray-mid); }
+    .product-price {
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--citrus);
+    }
+
+    .discount-box {
+      background: linear-gradient(135deg, var(--forest), var(--forest-mid));
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .discount-box::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 100px;
+      height: 100px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+    .discount-label { font-size: 12px; color: rgba(255,255,255,0.65); margin-bottom: 8px; font-family: 'Poppins', sans-serif; }
+    .discount-code {
+      font-family: 'Poppins', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--citrus-light);
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, var(--citrus-light), var(--gold), var(--citrus-light));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+    .discount-value { font-size: 14px; color: rgba(255,255,255,0.8); margin-bottom: 10px; }
+    .discount-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(232,130,26,0.2);
+      border: 1px solid rgba(232,130,26,0.4);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: var(--citrus-light);
+    }
+    #countdown { font-weight: 800; }
+
+    .reviews-list { display: flex; flex-direction: column; gap: 12px; }
+    .review-item {
+      padding: 14px 16px;
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--citrus);
+    }
+    .review-stars { color: var(--gold); font-size: 13px; margin-bottom: 6px; }
+    .review-text { font-size: 13px; color: var(--gray-dark); line-height: 1.6; font-style: italic; margin-bottom: 6px; }
+    .review-author { font-size: 12px; color: var(--gray-mid); font-weight: 700; }
+
+    .cta-final {
+      background: linear-gradient(135deg, var(--citrus) 0%, var(--citrus-light) 100%);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(232,130,26,0.3);
+    }
+    .cta-final-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .cta-final-sub { font-size: 13px; color: rgba(255,255,255,0.85); margin-bottom: 20px; line-height: 1.5; }
+    .btn-cta-final {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 18px 24px;
+      background: #fff;
+      color: var(--citrus);
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-cta-final:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 20px;
+      background: transparent;
+      color: var(--gray-mid);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      border: 2px solid var(--gray-light);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .btn-back:hover { border-color: var(--gray-mid); color: var(--gray-dark); }
+    .btn-next {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, var(--forest), var(--forest-mid));
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px rgba(26,58,42,0.25);
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .btn-next.enabled {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .btn-next.enabled:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26,58,42,0.35);
+    }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      background: var(--forest);
+      padding: 16px 24px;
+      text-align: center;
+    }
+    .footer-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+    }
+    .footer-text a { color: rgba(255,255,255,0.6); text-decoration: none; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .card-header, .q-header, .email-header, .wro-header, .edu-header { padding: 24px 20px 20px; }
+      .card-body, .q-body, .email-body, .edu-body, .result-section-body { padding: 20px; }
+      .start-body { padding: 20px; }
+      .options-grid.cols-2 { grid-template-columns: 1fr; }
+      .start-stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .stat-num { font-size: 18px; }
+      .edu-stat-row { grid-template-columns: 1fr 1fr; }
+      .discount-code { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <a class="logo" href="#">
+      <div class="logo-icon">🛡️</div>
+      <span class="logo-text">NUTTA<span>®</span></span>
+    </a>
+    <div class="header-badge">🔒 Bezpieczny Quiz</div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap" id="progressWrap" style="display:none;">
+    <div class="progress-info">
+      <span class="progress-label">Twój postęp</span>
+      <span class="progress-step" id="progressStep">Pytanie 1 z 8</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="quiz-main">
+    <div class="quiz-container">
+
+      <!-- ===== SLIDE 1: START ===== -->
+      <div class="slide active" id="slide-0">
+        <div class="card">
+          <div class="card-header">
+            <div class="start-icon">🛡️</div>
+            <h1 class="start-title">Sprawdź Swój <span>Wskaźnik Ryzyka Odkleszczowego</span> (WRO)</h1>
+            <p class="start-subtitle">Audyt Bezpieczeństwa Twojej Rodziny – spersonalizowany Protokół w 2 minuty</p>
+            <div class="start-stats">
+              <div class="stat-item">
+                <span class="stat-num">8</span>
+                <span class="stat-label">pytań audytowych</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">2 min</span>
+                <span class="stat-label">czas wypełnienia</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">-15%</span>
+                <span class="stat-label">kod rabatowy</span>
+              </div>
+            </div>
+          </div>
+          <div class="start-body">
+            <div class="start-features">
+              <div class="feature-row">
+                <span class="feature-icon">📋</span>
+                <span class="feature-text"><strong>Spersonalizowany Protokół Bezpieczeństwa</strong> dopasowany do Twojego stylu życia</span>
+              </div>
+              <div class="feature-row">
+                <span class="feature-icon">📊</span>
+                <span class="feature-text"><strong>Twój wynik WRO</strong> – dowiedz się, jak duże jest realne ryzyko w Twojej okolicy</span>
+              </div>
+              <div class="feature-row">
+                <span class="feature-icon">🎁</span>
+                <span class="feature-text"><strong>Kod rabatowy -15%</strong> na spersonalizowany zestaw Nutta® (ważny 48h)</span>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="startQuiz()">
+              Rozpocznij Audyt Bezpieczeństwa
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 2: Q1 – Gdzie spędzasz czas ===== -->
+      <div class="slide" id="slide-1">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">📍 Pytanie 1 z 8</div>
+            <h2 class="q-title">Gdzie najczęściej spędzasz czas na zewnątrz?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Wybierz opcję, która najlepiej opisuje Twój styl życia</p>
+            <div class="options-grid cols-2" id="q1-options">
+              <button class="option-card" onclick="selectOption('q1', 'park', this, 'matka', 3)">
+                <div class="option-icon-wrap">🌳</div>
+                <div class="option-content">
+                  <div class="option-label">Park miejski</div>
+                  <div class="option-desc">Parki, place zabaw</div>
+                </div>
+                <div class="option-check">✓</div>
+              </button>
+              <button class="option-card" onclick="selectOption('q1', 'las', this, 'odkrywca', 3)">
+                <div class="option-icon-wrap">🌲</div>
+                <div class="option-content">
+                  <div class="option-label">Las / szlaki</div>
+                  <div class="option-desc">Trekking, bieganie</div>
+                </div>
+                <div class="option-check">✓</div>
+              </button>
+              <button class="option-card" onclick="selectOption('q1', 'ogrod', this, 'ogrodnik', 3)">
+                <div class="option-icon-wrap">🏡</div>
+                <div class="option-content">
+                  <div class="option-label">Ogród / działka</div>
+                  <div class="option-desc">Praca w ogrodzie</div>
+                </div>
+                <div class="option-check">✓</div>
+              </button>
+              <button class="option-card" onclick="selectOption('q1', 'pies', this, 'pies', 3)">
+                <div class="option-icon-wrap">🐾</div>
+                <div class="option-content">
+                  <div class="option-label">Spacery z psem</div>
+                  <div class="option-desc">Park, las, łąka</div>
+                </div>
+                <div class="option-check">✓</div>
+              </button>
+              <button class="option-card" onclick="selectOption('q1', 'woda', this, 'wedkarz', 3)">
+                <div class="option-icon-wrap">🎣</div>
+                <div class="option-content">
+                  <div class="option-label">Nad wodą / w lesie</div>
+                  <div class="option-desc">Wędkarstwo, łowiectwo</div>
+                </div>
+                <div class="option-check">✓</div>
+              </button>
+              <button class="option-card" onclick="selectOption('q1', 'wyjazdy', this, 'turysta', 3)">
+                <div class="option-icon-wrap">🗓️</div>
+                <div class="option-content">
+                  <div class="option-label">Weekendowe wyjazdy</div>
+                  <div class="option-desc">Wakacje, grzyby</div>
+                </div>
+                <div class="option-check">✓</div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-1" onclick="goNext(2)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 3: Q2 – Kogo chronisz ===== -->
+      <div class="slide" id="slide-2">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">👨‍👩‍👧‍👦 Pytanie 2 z 8</div>
+            <h2 class="q-title">Kogo przede wszystkim chcesz chronić przed kleszczami i komarami?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Wybierz najważniejszą dla Ciebie grupę</p>
+            <div class="options-list" id="q2-options">
+              <button class="radio-option" onclick="selectRadio('q2', 'dzieci', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">👨‍👩‍👧‍👦</span>
+                <div class="radio-text">
+                  <div class="radio-label">Całą rodzinę, w tym małe dzieci</div>
+                  <div class="radio-sub">Bezpieczeństwo dzieci to priorytet</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q2', 'aktywnosc', this, 'odkrywca', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🏃</span>
+                <div class="radio-text">
+                  <div class="radio-label">Głównie siebie – podczas aktywności</div>
+                  <div class="radio-sub">Bieganie, rower, trekking</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q2', 'pies', this, 'pies', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🐶</span>
+                <div class="radio-text">
+                  <div class="radio-label">Siebie i mojego psa</div>
+                  <div class="radio-sub">Regularne spacery z pupilem</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q2', 'dorosly', this, 'ogrodnik', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🧑</span>
+                <div class="radio-text">
+                  <div class="radio-label">Siebie, jako dorosłą osobę</div>
+                  <div class="radio-sub">Ogród, działka, wyjazdy</div>
+                </div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-2" onclick="goNext(3)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 4: Q3 – Częstotliwość ===== -->
+      <div class="slide" id="slide-3">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">📅 Pytanie 3 z 8</div>
+            <h2 class="q-title">Jak często przebywasz w miejscach, gdzie możesz mieć kontakt z kleszczami?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Twoja odpowiedź wpłynie na obliczenie wskaźnika WRO</p>
+            <div class="options-list" id="q3-options">
+              <button class="radio-option" onclick="selectRadio('q3', 'codziennie', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🔄</span>
+                <div class="radio-text">
+                  <div class="radio-label">Codziennie lub prawie codziennie</div>
+                  <div class="radio-sub">Spacery, ogród, praca na zewnątrz</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q3', 'kilka_tydz', this, 'matka', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">📆</span>
+                <div class="radio-text">
+                  <div class="radio-label">Kilka razy w tygodniu</div>
+                  <div class="radio-sub">Regularne wyjścia na zewnątrz</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q3', 'weekendy', this, 'turysta', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🗓️</span>
+                <div class="radio-text">
+                  <div class="radio-label">Głównie w weekendy</div>
+                  <div class="radio-sub">Weekendowe aktywności</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q3', 'rzadko', this, 'turysta', 1)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🌙</span>
+                <div class="radio-text">
+                  <div class="radio-label">Kilka razy w miesiącu lub rzadziej</div>
+                  <div class="radio-sub">Okazjonalne wyjazdy</div>
+                </div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-3" onclick="goNext(4)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 5: EDUKACJA 1 ===== -->
+      <div class="slide" id="slide-4">
+        <div class="edu-card">
+          <div class="edu-header">
+            <div class="edu-badge">📚 Wiedza, która chroni</div>
+            <span class="edu-emoji">⚠️</span>
+            <h2 class="edu-title">Czy wiesz, że kleszcze są aktywne już od <span>5°C</span>?</h2>
+          </div>
+          <div class="edu-body">
+            <div class="edu-stat-row">
+              <div class="edu-stat">
+                <span class="edu-stat-num">29 347</span>
+                <span class="edu-stat-label">przypadków boreliozy w Polsce w 2024 r.</span>
+              </div>
+              <div class="edu-stat">
+                <span class="edu-stat-num">+69%</span>
+                <span class="edu-stat-label">wzrost zachorowań w ciągu 2 lat</span>
+              </div>
+            </div>
+            <p class="edu-text">To powszechny mit, że kleszcze są problemem wyłącznie latem. Sezon aktywności kleszczy trwa w Polsce od <strong>wczesnej wiosny (marzec)</strong> aż do <strong>późnej jesieni (listopad)</strong>. Co więcej, kleszcze coraz częściej pojawiają się nie tylko w lasach, ale również w <strong>parkach miejskich i przydomowych ogrodach</strong>.</p>
+            <div class="edu-highlight">
+              <strong>🏙️ Kleszcze w mieście to nie mit.</strong> Badania wykazują ich obecność w ponad 70% miejskich parków w Polsce. Twoje dziecko może mieć kontakt z kleszczem podczas zwykłego spaceru do piaskownicy.
+            </div>
+            <button class="btn-primary" onclick="goNext(5)">
+              Rozumiem, kontynuuj audyt
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 6: Q4 – Obecna ochrona ===== -->
+      <div class="slide" id="slide-5">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">🧴 Pytanie 4 z 8</div>
+            <h2 class="q-title">Jak dotychczas chronisz siebie i swoją rodzinę przed kleszczami?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Bądź szczera – to pomoże nam dobrać najlepsze rozwiązanie</p>
+            <div class="options-list" id="q4-options">
+              <button class="radio-option" onclick="selectRadio('q4', 'deet', this, 'matka', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🧪</span>
+                <div class="radio-text">
+                  <div class="radio-label">Używam repelentów z DEET</div>
+                  <div class="radio-sub">Skuteczne, ale zawierają chemię</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q4', 'naturalne', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🌿</span>
+                <div class="radio-text">
+                  <div class="radio-label">Stosuję naturalne olejki lub domowe sposoby</div>
+                  <div class="radio-sub">Zależy mi na naturalnym składzie</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q4', 'unikanie', this, 'matka', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🚫</span>
+                <div class="radio-text">
+                  <div class="radio-label">Staram się unikać ryzykownych miejsc</div>
+                  <div class="radio-sub">Omijam lasy i wysoką trawę</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q4', 'nic', this, 'matka', 1)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">❓</span>
+                <div class="radio-text">
+                  <div class="radio-label">Nie stosuję żadnej regularnej ochrony</div>
+                  <div class="radio-sub">Szukam skutecznego rozwiązania</div>
+                </div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-5" onclick="goNext(6)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 7: Q5 – Priorytety ===== -->
+      <div class="slide" id="slide-6">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">⭐ Pytanie 5 z 8</div>
+            <h2 class="q-title">Co jest dla Ciebie najważniejsze przy wyborze preparatu na kleszcze?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Możesz wybrać jedną, najważniejszą opcję</p>
+            <div class="options-list" id="q5-options">
+              <button class="radio-option" onclick="selectRadio('q5', 'skutecznosc', this, 'odkrywca', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🔬</span>
+                <div class="radio-text">
+                  <div class="radio-label">Maksymalna skuteczność potwierdzona badaniami</div>
+                  <div class="radio-sub">Chcę mieć pewność, że działa</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q5', 'naturalny', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🌿</span>
+                <div class="radio-text">
+                  <div class="radio-label">Naturalny, roślinny skład bez chemii</div>
+                  <div class="radio-sub">Bez DEET i sztucznych substancji</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q5', 'dzieci', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">👶</span>
+                <div class="radio-text">
+                  <div class="radio-label">Bezpieczeństwo dla małych dzieci</div>
+                  <div class="radio-sub">Łagodny dla delikatnej skóry dziecka</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q5', 'zapach', this, 'ogrodnik', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🍋</span>
+                <div class="radio-text">
+                  <div class="radio-label">Przyjemny zapach, który nie przeszkadza</div>
+                  <div class="radio-sub">Cytrusowy, świeży aromat</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q5', 'wygoda', this, 'odkrywca', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🎒</span>
+                <div class="radio-text">
+                  <div class="radio-label">Wygodne, lekkie opakowanie do zabrania wszędzie</div>
+                  <div class="radio-sub">Mieści się w torebce lub plecaku</div>
+                </div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-6" onclick="goNext(7)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 8: Q6 – Rytuał sprawdzania (KEY INSIGHT) ===== -->
+      <div class="slide" id="slide-7">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">⏱️ Pytanie 6 z 8 – Kluczowe</div>
+            <h2 class="q-title">Ile czasu spędzasz na sprawdzaniu skóry dzieci po powrocie z zewnątrz?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 To pytanie pomoże nam ocenić poziom stresu związanego z ochroną</p>
+            <div class="options-list" id="q6-options">
+              <button class="radio-option" onclick="selectRadio('q6', 'wcale', this, 'turysta', 1); hideMicroToast()">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">😌</span>
+                <div class="radio-text">
+                  <div class="radio-label">Prawie wcale – nie martwię się tym</div>
+                  <div class="radio-sub">Mam spokój w tej kwestii</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q6', 'kilka', this, 'matka', 2); hideMicroToast()">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🔍</span>
+                <div class="radio-text">
+                  <div class="radio-label">Kilka minut – sprawdzam pobieżnie</div>
+                  <div class="radio-sub">Szybki przegląd po powrocie</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q6', 'dziesiec', this, 'matka', 3); showMicroToast()">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">😰</span>
+                <div class="radio-text">
+                  <div class="radio-label">Ponad 10 minut – dokładnie przeszukuję</div>
+                  <div class="radio-sub">Sprawdzam każdy centymetr skóry</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q6', 'stres', this, 'matka', 3); showMicroToast()">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">😱</span>
+                <div class="radio-text">
+                  <div class="radio-label">To jest dla mnie bardzo stresujące przeżycie</div>
+                  <div class="radio-sub">Panikuję po każdym wyjściu na zewnątrz</div>
+                </div>
+              </button>
+            </div>
+            <!-- MICRO-INTERACTION TOAST -->
+            <div class="micro-toast" id="microToast">
+              <span class="micro-toast-icon">💚</span>
+              <p class="micro-toast-text">To aż <strong>10 minut Twojego życia</strong>, które każdy spacer zabiera Ci lęk. Nutta® powstała właśnie po to, by skrócić ten czas do zera i <strong>oddać Ci spokój, na który zasługujesz</strong>.</p>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-7" onclick="goNext(8)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 9: Q7 – Historia z kleszczem ===== -->
+      <div class="slide" id="slide-8">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">📖 Pytanie 7 z 8</div>
+            <h2 class="q-title">Czy Ty lub ktoś z Twoich bliskich miał już negatywne doświadczenie z kleszczem?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Twoja odpowiedź pomoże nam spersonalizować rekomendacje</p>
+            <div class="options-list" id="q7-options">
+              <button class="radio-option" onclick="selectRadio('q7', 'tak_powazne', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">😟</span>
+                <div class="radio-text">
+                  <div class="radio-label">Tak, i to bardzo wpłynęło na moje podejście</div>
+                  <div class="radio-sub">Borelioza lub inne powikłania w rodzinie</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q7', 'tak_bez', this, 'matka', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">😅</span>
+                <div class="radio-text">
+                  <div class="radio-label">Tak, ale na szczęście bez poważnych konsekwencji</div>
+                  <div class="radio-sub">Kleszcz był, ale wszystko dobrze</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q7', 'nie', this, 'matka', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🙏</span>
+                <div class="radio-text">
+                  <div class="radio-label">Nie, i właśnie dlatego chcę być przygotowana</div>
+                  <div class="radio-sub">Profilaktyka jest dla mnie kluczowa</div>
+                </div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-8" onclick="goNext(9)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 10: Q8 – Budżet ===== -->
+      <div class="slide" id="slide-9">
+        <div class="card">
+          <div class="card-header q-header">
+            <div class="q-tag">💰 Pytanie 8 z 8</div>
+            <h2 class="q-title">Jaki budżet miesięcznie przeznaczasz na ochronę przed insektami w sezonie?</h2>
+          </div>
+          <div class="card-body q-body">
+            <p class="q-hint">💡 Ostatnie pytanie – jesteś prawie na mecie!</p>
+            <div class="options-list" id="q8-options">
+              <button class="radio-option" onclick="selectRadio('q8', 'malo', this, 'turysta', 1)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">💵</span>
+                <div class="radio-text">
+                  <div class="radio-label">Poniżej 30 zł</div>
+                  <div class="radio-sub">Szukam ekonomicznego rozwiązania</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q8', 'sredni', this, 'matka', 2)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">💳</span>
+                <div class="radio-text">
+                  <div class="radio-label">30–60 zł</div>
+                  <div class="radio-sub">Rozsądna cena za dobry produkt</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q8', 'wysoki', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">💎</span>
+                <div class="radio-text">
+                  <div class="radio-label">Powyżej 60 zł</div>
+                  <div class="radio-sub">Inwestuję w sprawdzone rozwiązania</div>
+                </div>
+              </button>
+              <button class="radio-option" onclick="selectRadio('q8', 'nieważna', this, 'matka', 3)">
+                <div class="radio-dot"></div>
+                <span class="radio-icon">🛡️</span>
+                <div class="radio-text">
+                  <div class="radio-label">Cena nie gra roli, jeśli produkt jest skuteczny</div>
+                  <div class="radio-sub">Bezpieczeństwo rodziny jest bezcenne</div>
+                </div>
+              </button>
+            </div>
+            <div class="nav-row">
+              <button class="btn-back" onclick="goBack()">← Wróć</button>
+              <button class="btn-next" id="next-9" onclick="goNext(10)">Dalej →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 11: EDUKACJA 2 – Citriodiol ===== -->
+      <div class="slide" id="slide-10">
+        <div class="edu-card">
+          <div class="edu-header">
+            <div class="edu-badge">🌿 Siła Natury</div>
+            <span class="edu-emoji">🔬</span>
+            <h2 class="edu-title"><span>Citriodiol®</span> – Jedyna Naturalna Substancja Rekomendowana przez CDC</h2>
+          </div>
+          <div class="edu-body">
+            <div class="citrio-badges">
+              <span class="citrio-badge">✅ Rekomendacja CDC</span>
+              <span class="citrio-badge">🇬🇧 Wybór Armii Brytyjskiej</span>
+              <span class="citrio-badge">🏆 Parents' Picks 2025</span>
+              <span class="citrio-badge">🌿 Bez DEET</span>
+            </div>
+            <div class="citrio-features">
+              <div class="citrio-feature">
+                <div class="citrio-feature-icon">🌱</div>
+                <p class="citrio-feature-text"><strong>Roślinne pochodzenie:</strong> Pozyskiwany z olejku z eukaliptusa cytrynowego (<em>Eucalyptus citriodora</em>). Produkcja w 100% ekologiczna, ze zrównoważonych plantacji.</p>
+              </div>
+              <div class="citrio-feature">
+                <div class="citrio-feature-icon">⚡</div>
+                <p class="citrio-feature-text"><strong>Skuteczność jak DEET:</strong> Naukowo udowodniono, że Citriodiol® jest tak samo skuteczny jak wiodące produkty syntetyczne – bez żadnych ryzyk toksyczności.</p>
+              </div>
+              <div class="citrio-feature">
+                <div class="citrio-feature-icon">👶</div>
+                <p class="citrio-feature-text"><strong>Bezpieczny dla całej rodziny:</strong> Przeszedł rygorystyczne testy bezpieczeństwa. Bezpieczny dla dzieci powyżej 3. roku życia i osób o wrażliwej skórze.</p>
+              </div>
+              <div class="citrio-feature">
+                <div class="citrio-feature-icon">⏱️</div>
+                <p class="citrio-feature-text"><strong>Do 5 godzin ochrony:</strong> Jedna aplikacja zapewnia do 5 godzin ochrony przed kleszczami i 4 godziny przed komarami. Potwierdzone badaniami GIS nr 9183/23.</p>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="goNext(11)">
+              Chcę poznać mój Protokół Bezpieczeństwa! 🎯
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 12: EMAIL GATE ===== -->
+      <div class="slide" id="slide-11">
+        <div class="card">
+          <div class="email-header">
+            <span class="email-trophy">🏆</span>
+            <h2 class="email-title">Twój Protokół Bezpieczeństwa jest gotowy!</h2>
+            <p class="email-sub">Podaj swój adres e-mail, aby natychmiast otrzymać spersonalizowane wyniki i kod rabatowy -15%</p>
+          </div>
+          <div class="email-body">
+            <div class="email-perks">
+              <div class="perk-row">
+                <span class="perk-icon">📋</span>
+                <span class="perk-text"><strong>Spersonalizowany Protokół Bezpieczeństwa</strong> dopasowany do Twoich odpowiedzi</span>
+              </div>
+              <div class="perk-row">
+                <span class="perk-icon">📊</span>
+                <span class="perk-text"><strong>Twój Wskaźnik WRO</strong> z dokładną interpretacją ryzyka</span>
+              </div>
+              <div class="perk-row">
+                <span class="perk-icon">🎁</span>
+                <span class="perk-text"><strong>Kod rabatowy -15%</strong> na Zestaw Spokojnej Mamy (ważny 48h)</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="nameInput">Twoje imię (opcjonalnie)</label>
+              <input class="form-input" type="text" id="nameInput" placeholder="np. Ania" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emailInput">Adres e-mail *</label>
+              <input class="form-input" type="email" id="emailInput" placeholder="twoj@email.pl" oninput="checkEmail()" />
+            </div>
+            <button class="btn-primary" id="emailSubmitBtn" onclick="submitEmail()" style="opacity:0.5;pointer-events:none;">
+              Pokaż mój Protokół Bezpieczeństwa 🎯
+              <span class="btn-arrow">→</span>
+            </button>
+            <p class="form-privacy">🔒 Twoje dane są bezpieczne. Możesz wypisać się z listy w dowolnym momencie. Nie wysyłamy spamu.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SLIDE 13: WYNIKI ===== -->
+      <div class="slide" id="slide-12">
+
+        <!-- WRO Score -->
+        <div class="wro-card">
+          <div class="wro-header">
+            <p class="wro-label">Twój Wskaźnik Ryzyka Odkleszczowego</p>
+            <div class="wro-score-wrap">
+              <div class="wro-circle">
+                <div class="wro-num">78<span>/100</span></div>
+              </div>
+            </div>
+            <div class="wro-level">🔴 Wysokie Ryzyko</div>
+            <p class="wro-desc">Regularne spacery z dziećmi w miejskiej zieleni, w połączeniu z brakiem regularnej ochrony, stwarzają wysokie ryzyko ukąszenia przez kleszcza.</p>
+          </div>
+        </div>
+
+        <!-- Protokół -->
+        <div class="result-section">
+          <div class="result-section-header">
+            <span class="result-section-icon">📋</span>
+            <span class="result-section-title">Twój Plan Bezpiecznych Wyjść</span>
+          </div>
+          <div class="result-section-body">
+            <p style="font-size:14px;color:var(--gray-mid);margin-bottom:16px;line-height:1.6;">Mamo, wiemy, że bezpieczeństwo Twoich dzieci jest dla Ciebie najważniejsze. Chcesz cieszyć się z nimi każdą chwilą na zewnątrz – bez panicznego lęku o kleszcze. Nutta® została stworzona właśnie dla Ciebie.</p>
+            <div class="protocol-steps">
+              <div class="protocol-step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                  <div class="step-title">🌅 Przed wyjściem – Aplikacja Nutta®</div>
+                  <div class="step-text">Aplikuj Nutta® na odsłonięte partie ciała dziecka – szczególnie stopy, kostki, łydki i nadgarstki. Odczekaj chwilę, aż preparat wsiąknie. Jedno psiknięcie = 5 godzin spokoju.</div>
+                </div>
+              </div>
+              <div class="protocol-step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                  <div class="step-title">🌳 W trakcie – Zachowaj spokój</div>
+                  <div class="step-text">Unikaj siadania bezpośrednio na trawie. Zachęcaj dzieci do pozostawania na ścieżkach. Przy dłuższym pobycie w lesie – odśwież aplikację po 5 godzinach.</div>
+                </div>
+              </div>
+              <div class="protocol-step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                  <div class="step-title">🏠 Po powrocie – Skrócony rytuał</div>
+                  <div class="step-text">Dzięki barierze Nutta® Twój rytuał sprawdzania może być krótszy i spokojniejszy. Sprawdź kluczowe miejsca: za uszami, na szyi, pod pachami i w zgięciach kolan.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rekomendacja produktu -->
+        <div class="result-section">
+          <div class="result-section-header">
+            <span class="result-section-icon">🛒</span>
+            <span class="result-section-title">Twoja Rekomendacja: Zestaw Spokojnej Mamy</span>
+          </div>
+          <div class="result-section-body">
+            <div class="product-rec">
+              <div class="product-emoji">🧴</div>
+              <div class="product-info">
+                <div class="product-name">Nutta® 200 ml – Opakowanie Rodzinne</div>
+                <div class="product-desc">Wydajne opakowanie dla całej rodziny. Do 5h ochrony, bez DEET.</div>
+              </div>
+              <div class="product-price">59 zł</div>
+            </div>
+            <div class="product-rec">
+              <div class="product-emoji">👜</div>
+              <div class="product-info">
+                <div class="product-name">Nutta® 100 ml – Do Torebki</div>
+                <div class="product-desc">Idealna do torebki lub plecaka dziecka. Zawsze pod ręką.</div>
+              </div>
+              <div class="product-price">39 zł</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kod rabatowy -->
+        <div class="discount-box">
+          <p class="discount-label">🎁 Twój Jednorazowy Kod Rabatowy</p>
+          <div class="discount-code">MAMA15</div>
+          <p class="discount-value">-15% na Zestaw Spokojnej Mamy</p>
+          <div class="discount-timer">
+            ⏰ Ważny jeszcze: <span id="countdown">47:59:59</span>
+          </div>
+        </div>
+
+        <!-- Opinie -->
+        <div class="result-section">
+          <div class="result-section-header">
+            <span class="result-section-icon">⭐</span>
+            <span class="result-section-title">Co mówią inne mamy o Nutta®</span>
+          </div>
+          <div class="result-section-body">
+            <div class="reviews-list">
+              <div class="review-item">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">„Pierwszy raz od lat weszłam z dziećmi do lasu bez strachu. Nutta pachnie przepięknie, dzieci same proszą o psikanie. Koniec z panicznym sprawdzaniem po każdym spacerze!"</p>
+                <div class="review-author">— Karolina M., mama 2 dzieci · TrustMate</div>
+              </div>
+              <div class="review-item">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">„Wreszcie produkt, który jest skuteczny I bezpieczny dla maluchów. Moja 4-latka uwielbia cytrusowy zapach. Polecam każdej mamie!"</p>
+                <div class="review-author">— Agnieszka K., mama 3-latki · TrustMate</div>
+              </div>
+              <div class="review-item">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">„Używamy od 2 sezonów. Zero kleszczy, zero stresu. Skład naturalny, zapach piękny. Nie wyobrażam sobie lata bez Nutty!"</p>
+                <div class="review-author">— Marta W., mama bliźniaków · TrustMate</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Final -->
+        <div class="cta-final">
+          <h3 class="cta-final-title">Mamo, odzyskaj spokój już dziś! 🛡️</h3>
+          <p class="cta-final-sub">Nie pozwól, by lęk przed kleszczami znów odebrał Wam radość ze spaceru. Zabezpiecz swoją rodzinę z kodem MAMA15 (-15%).</p>
+          <button class="btn-cta-final" onclick="window.open('https://klaudynahebda.pl/sklep/nutta-odstraszacz-kleszczy/', '_blank')">
+            🛒 Odbierz Zestaw Spokojnej Mamy →
+          </button>
+          <p style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:12px;">Kod MAMA15 · Ważny 48h · Darmowa dostawa od 199 zł</p>
+        </div>
+
+      </div><!-- end slide-12 -->
+
+    </div><!-- end quiz-container -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <p class="footer-text">© 2026 Nutta® by <a href="https://klaudynahebda.pl" target="_blank">Klaudyna Hebda Nature</a> · Rejestracja GIS nr 9183/23 · <a href="#">Polityka Prywatności</a></p>
+  </footer>
+
+</div><!-- end app -->
+
+<script>
+  // ===== STATE =====
+  const state = {
+    currentSlide: 0,
+    totalQuestions: 8,
+    answers: {},
+    scores: { matka: 0, odkrywca: 0, pies: 0, ogrodnik: 0, wedkarz: 0, turysta: 0 },
+    history: [0]
+  };
+
+  // Slide index → question number mapping
+  const slideToQuestion = { 1:1, 2:2, 3:3, 5:4, 6:5, 7:6, 8:7, 9:8 };
+  const questionSlides = [1, 2, 3, 5, 6, 7, 8, 9];
+
+  function getQuestionNumber(slideIndex) {
+    return questionSlides.indexOf(slideIndex) + 1;
+  }
+
+  // ===== NAVIGATION =====
+  function startQuiz() {
+    document.getElementById('progressWrap').style.display = 'block';
+    goNext(1);
+  }
+
+  function goNext(targetSlide) {
+    const current = state.currentSlide;
+    const currentEl = document.getElementById('slide-' + current);
+    const targetEl = document.getElementById('slide-' + targetSlide);
+    if (!targetEl) return;
+
+    currentEl.classList.remove('active');
+    currentEl.classList.add('exit');
+    setTimeout(() => { currentEl.classList.remove('exit'); }, 300);
+
+    targetEl.classList.add('active');
+    state.currentSlide = targetSlide;
+    state.history.push(targetSlide);
+
+    updateProgress(targetSlide);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goBack() {
+    if (state.history.length <= 1) return;
+    state.history.pop();
+    const prev = state.history[state.history.length - 1];
+    const current = state.currentSlide;
+
+    const currentEl = document.getElementById('slide-' + current);
+    const prevEl = document.getElementById('slide-' + prev);
+
+    currentEl.classList.remove('active');
+    prevEl.classList.add('active');
+    state.currentSlide = prev;
+
+    updateProgress(prev);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress(slideIndex) {
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('progressFill');
+    const stepLabel = document.getElementById('progressStep');
+
+    if (slideIndex === 0 || slideIndex === 12) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'block';
+
+    const qNum = getQuestionNumber(slideIndex);
+    const isEdu = [4, 10].includes(slideIndex);
+    const isEmail = slideIndex === 11;
+
+    let pct = 0;
+    let label = '';
+
+    if (isEdu) {
+      const prevQ = getQuestionNumber(slideIndex - 1) || 0;
+      pct = (prevQ / state.totalQuestions) * 100;
+      label = 'Ciekawostka';
+    } else if (isEmail) {
+      pct = 95;
+      label = 'Prawie gotowe!';
+    } else if (qNum > 0) {
+      pct = ((qNum - 1) / state.totalQuestions) * 100;
+      label = `Pytanie ${qNum} z ${state.totalQuestions}`;
+    }
+
+    fill.style.width = pct + '%';
+    stepLabel.textContent = label;
+  }
+
+  // ===== OPTION SELECTION =====
+  function selectOption(questionId, value, el, segment, points) {
+    // Deselect all in group
+    const group = el.closest('.options-grid');
+    group.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+
+    state.answers[questionId] = value;
+    state.scores[segment] = (state.scores[segment] || 0) + points;
+
+    // Enable next button
+    const slideIndex = state.currentSlide;
+    const nextBtn = document.getElementById('next-' + slideIndex);
+    if (nextBtn) nextBtn.classList.add('enabled');
+  }
+
+  function selectRadio(questionId, value, el, segment, points) {
+    const group = el.closest('.options-list');
+    group.querySelectorAll('.radio-option').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+
+    state.answers[questionId] = value;
+    state.scores[segment] = (state.scores[segment] || 0) + points;
+
+    const slideIndex = state.currentSlide;
+    const nextBtn = document.getElementById('next-' + slideIndex);
+    if (nextBtn) nextBtn.classList.add('enabled');
+  }
+
+  // ===== MICRO-TOAST =====
+  function showMicroToast() {
+    const toast = document.getElementById('microToast');
+    toast.classList.add('visible');
+  }
+  function hideMicroToast() {
+    const toast = document.getElementById('microToast');
+    toast.classList.remove('visible');
+  }
+
+  // ===== EMAIL GATE =====
+  function checkEmail() {
+    const email = document.getElementById('emailInput').value;
+    const btn = document.getElementById('emailSubmitBtn');
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    btn.style.opacity = valid ? '1' : '0.5';
+    btn.style.pointerEvents = valid ? 'all' : 'none';
+  }
+
+  function submitEmail() {
+    const email = document.getElementById('emailInput').value;
+    const name = document.getElementById('nameInput').value || 'Mamo';
+    if (!email) return;
+
+    // In production: send to CRM/email system
+    console.log('Lead captured:', { email, name, answers: state.answers, scores: state.scores });
+
+    goNext(12);
+    startCountdown();
+    document.getElementById('progressWrap').style.display = 'none';
+  }
+
+  // ===== COUNTDOWN TIMER =====
+  function startCountdown() {
+    let total = 47 * 3600 + 59 * 60 + 59;
+    const el = document.getElementById('countdown');
+    const interval = setInterval(() => {
+      if (total <= 0) { clearInterval(interval); el.textContent = 'WYGASŁ'; return; }
+      total--;
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }, 1000);
+  }
+
+  // ===== INIT =====
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('progressWrap').style.display = 'none';
+  });
+</script>
+</body>
+</html>
